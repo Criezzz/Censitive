@@ -234,7 +234,7 @@ export function useChatController() {
       setPreview(result);
       setInspect("preview");
       setPhase("ready");
-      if (window.matchMedia("(max-width: 900px)").matches)
+      if (window.matchMedia("(max-width: 1100px)").matches)
         requestAnimationFrame(() => {
           if (attempt !== generation.current) return;
           const panel = document.getElementById("privacy-panel");

@@ -47,7 +47,8 @@ export function ChatPanel({ model, actions, elements }: PanelProps) {
       container.scrollTop = container.scrollHeight;
   }, [messages, bottom]);
   useEffect(() => {
-    if (phase === "sending" && window.matchMedia("(max-width: 900px)").matches) {
+    if (phase === "sending" && window.matchMedia("(max-width: 1100px)").matches) {
+      conversation.current?.focus({ preventScroll: true });
       conversation.current?.scrollIntoView({
         block: "start",
         behavior: "instant",

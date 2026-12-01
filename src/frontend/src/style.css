@@ -300,6 +300,30 @@ a {
   max-width: 640px;
   margin: 12px auto 24px;
 }
+.conversation:has(.welcome:not([hidden])) .chat-scroll {
+  flex: none;
+}
+.conversation:has(.welcome:not([hidden])) .composer-area {
+  padding-top: 0;
+  background: transparent;
+}
+.welcome:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 8px 0 0;
+}
+.welcome:not([hidden]) .welcome-icon {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  margin: 0;
+}
+.welcome:not([hidden]) h2 {
+  margin: 0;
+  font-size: clamp(21px, 2.2vw, 24px);
+  letter-spacing: -0.6px;
+}
 .welcome-icon {
   height: 52px;
   width: 52px;
@@ -1333,8 +1357,9 @@ h3 {
   border-bottom: 1px solid #d3e3df;
 }
 .workflow-steps {
-  display: flex;
-  gap: 24px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
   padding: 0;
   margin: 0 0 12px;
   list-style: none;
@@ -1345,6 +1370,10 @@ h3 {
   display: flex;
   align-items: center;
   gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid #d3e3df;
+  border-radius: 8px;
+  background: white;
 }
 .workflow-steps li > span {
   display: grid;
@@ -1358,6 +1387,8 @@ h3 {
 .workflow-steps [aria-current="step"] {
   color: #175b50;
   font-weight: 650;
+  border-color: #175b50;
+  background: #eaf5f1;
 }
 .workflow-steps [aria-current="step"] > span {
   background: #175b50;
@@ -1418,6 +1449,8 @@ h3 {
   .workflow-steps li {
     flex: 1;
     align-items: flex-start;
+    gap: 6px;
+    padding: 8px 6px;
   }
   .workflow-guidance {
     display: block;
