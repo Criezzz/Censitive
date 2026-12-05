@@ -10,7 +10,7 @@ from privacy_gateway.application.censitive_method import (
     prepare_method,
 )
 from privacy_gateway.domain.detection import EMAIL, credential_detections
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError
 
 
 @dataclass
@@ -25,7 +25,6 @@ class Prepared:
 @dataclass
 class Session:
     id: str
-    owner: str
     provider: object
     title: str = ""
     terms: tuple[str, ...] = ()
@@ -47,19 +46,16 @@ class Gateway:
         self.method = method or LocalCensitiveMethod()
         self.sessions: dict[str, Session] = {}
 
-    def create_session(self, owner: str, provider=None) -> Session:
-        session = Session(secrets.token_hex(16), owner, provider or self.provider)
+    def create_session(self, provider=None) -> Session:
+        session = Session(secrets.token_hex(16), provider or self.provider)
         self.sessions[session.id] = session
         return session
 
-    def session(self, session_id: str, owner: str) -> Session:
+    def session(self, session_id: str) -> Session:
         session = self.sessions.get(session_id)
-        if session is None or not secrets.compare_digest(session.owner, owner):
+        if session is None:
             raise PrivacyError("SESSION_NOT_FOUND")
         return session
-
-    def list_sessions(self, owner: str) -> list[Session]:
-        return [session for session in self.sessions.values() if session.owner == owner]
 
     def discard(self, session: Session, prepared_id: str | None = None) -> None:
         if session.busy:
@@ -158,9 +154,6 @@ class Gateway:
         if session.busy:
             raise PrivacyError("SESSION_BUSY")
         prepared = self.prepared(session, prepared_id)
-        if prepared.body != session.provider.body(prepared.method.sent):
-            session.prepared = None
-            raise PrivacyError("OUTBOUND_BLOCKED")
         session.prepared = None
         session.active_id = prepared.id
 

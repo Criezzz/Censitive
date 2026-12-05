@@ -6,11 +6,11 @@ from dataclasses import dataclass, replace
 
 from privacy_gateway.adapters.local_censitive import LocalCensitiveMethod
 from privacy_gateway.domain import generalize
-from privacy_gateway.domain.presend import literal_pattern
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError
+from privacy_gateway.domain.generalize import literal_pattern
 
 
-LOCKED = {"credential", "manual"}
+FIRST_LABEL = {"credential", "manual"}
 USER_LABEL = re.compile(r"\[REDACTED-\d+\]")
 
 
@@ -38,26 +38,10 @@ class MethodPreparation:
     def changes(self, original: str) -> list[dict[str, object]]:
         _, _, rows = self._outbound(original)
         rows += [
-            {
-                "original": value,
-                "sent": value,
-                "kind": "released",
-                "releasable": True,
-                "released": True,
-            }
+            {"original": value, "sent": value, "kind": "released", "released": True}
             for value in self.released
         ]
-        locked = self.denied + tuple(
-            value for value, category in self.literals if category in LOCKED
-        )
         for row in rows:
-            kind = row["kind"]
-            row["releasable"] = row.get("releasable", True) and (
-                kind not in LOCKED and kind not in {"candidate", "rewritten"}
-            ) and not any(
-                secret and secret.casefold() in str(row["original"]).casefold()
-                for secret in locked
-            )
             row.setdefault("released", False)
         return rows
 
@@ -69,14 +53,16 @@ class MethodPreparation:
     ) -> MethodPreparation:
         released = tuple(dict.fromkeys(released))
         masked = tuple(dict.fromkeys(m.strip() for m in masked if m.strip()))
-        allowed = {str(r["original"]) for r in self.changes(original) if r["releasable"]}
-        if not set(released) <= allowed:
-            raise PrivacyError("RELEASE_FORBIDDEN")
         draft = replace(self, released=released, masked=masked)
         sent, mapping, _ = draft._outbound(original)
         if not sent.strip():
             raise PrivacyError("METHOD_INVALID_OUTPUT")
         return replace(draft, sent=sent, mapping=tuple(mapping.items()))
+
+
+def unreleased(values: tuple[str, ...], released: tuple[str, ...]) -> tuple[str, ...]:
+    kept = {value.strip().casefold() for value in released}
+    return tuple(value for value in values if value.strip().casefold() not in kept)
 
 
 def kept_items(items: list[object], original: str, released: tuple[str, ...]) -> list[object]:
@@ -112,7 +98,7 @@ def outbound(
     scrub = [
         (v, c, f"[{c.upper()}]")
         for v, c in literals
-        if c in LOCKED or v.strip() not in released
+        if v.strip() not in released
     ]
     scrub += [(v, "user", f"[REDACTED-{i + 1}]") for i, v in enumerate(masked)]
     spans = []
@@ -140,7 +126,7 @@ def outbound(
     for start, end, members in unions:
         user = next((label for _, category, label in members if category == "user"), None)
         label = user or next(
-            (label for _, category, label in members if category in LOCKED), members[0][2]
+            (label for _, category, label in members if category in FIRST_LABEL), members[0][2]
         )
         if user:
             value = text[start:end]
@@ -148,14 +134,8 @@ def outbound(
                 label = f"[REDACTED-{next_label}]"
                 next_label += 1
             mapping[label] = value
-        locked = any(category in LOCKED for _, category, _ in members)
         for value, category, _ in members:
-            row = {
-                "original": value,
-                "sent": label,
-                "kind": category,
-                "releasable": not locked,
-            }
+            row = {"original": value, "sent": label, "kind": category}
             if row not in rows:
                 rows.append(row)
         edits.append((start, end, label))
@@ -211,7 +191,7 @@ async def finish_method(
     prepared: MethodPreparation,
     response: str,
 ) -> tuple[str, bool]:
-    denied = prepared.denied
+    denied = unreleased(prepared.denied, prepared.released)
     request = original
     for value in sorted({value for value in denied if value}, key=len, reverse=True):
         request = re.sub(re.escape(value), "[private value withheld]", request, flags=re.I)

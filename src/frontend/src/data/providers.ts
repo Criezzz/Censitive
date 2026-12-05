@@ -43,7 +43,5 @@ export const connectionMessages: Record<string, string> = {
   SESSION_BUSY: "Hãy chờ lượt chat kết thúc trước khi đổi bên nhận.",
   SESSION_CHANGED:
     "Phiên đã thay đổi trong lúc kiểm tra kết nối. Hãy đóng hộp này rồi kiểm tra lại.",
-  AUTH_REQUIRED:
-    "Kết nối ứng dụng đã hết hiệu lực. Đóng hộp này và tạo phiên mới.",
   UNKNOWN_PROVIDER_MODEL: "Mô hình này không có trong danh sách được hỗ trợ.",
 };

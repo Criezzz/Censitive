@@ -1,5 +1,11 @@
 import type { ChatModel } from "../data/chatModel";
-import type { WorkflowStatus } from "../data/workspace";
+
+export interface WorkflowStatus {
+  step: 0 | 1 | 2 | 3;
+  title: string;
+  detail: string;
+  attention: boolean;
+}
 
 export function getWorkflowStatus(model: ChatModel): WorkflowStatus {
   const state = (

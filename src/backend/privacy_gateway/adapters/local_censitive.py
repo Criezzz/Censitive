@@ -11,7 +11,7 @@ import httpx
 from privacy_gateway.adapters import local_detector
 from privacy_gateway.settings import CHECK_OPTIONS, PROSE_OPTIONS, LOCAL_ENDPOINT, MODEL
 from privacy_gateway.domain import generalize
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError
 
 PROMPTS = json.loads(Path(__file__).with_name("papillon_prompt.json").read_text("utf-8"))
 FACT_INSTRUCTION = (

@@ -12,7 +12,7 @@ import type {
 } from "../data/contracts";
 import { errors } from "../data/errors";
 import { termIssue } from "../data/protectedTerms";
-import { api, setCsrf } from "../network/api";
+import { api } from "../network/api";
 
 const ACTIVE_SESSION_HINT_KEY = "censitive.active_session";
 
@@ -145,7 +145,6 @@ export function useChatController() {
   async function initialize() {
     try {
       const boot = await api<Bootstrap>("/bootstrap");
-      setCsrf(boot.csrf);
       setProvider(boot.provider);
       setModel(boot.model);
       setLocalAvailable(boot.local_available);

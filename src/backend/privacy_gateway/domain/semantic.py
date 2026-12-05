@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError
 
 Category = Literal["personal", "health", "financial", "credential", "confidential"]
 

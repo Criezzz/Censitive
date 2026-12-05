@@ -22,7 +22,6 @@ export type SessionView = SessionIdentity & {
 };
 export type SessionList = { sessions: SessionSummary[] };
 export type Bootstrap = {
-  csrf: string;
   provider: string;
   model: string;
   local_available: boolean;
@@ -40,7 +39,6 @@ export type Preview = {
     original: string;
     sent: string;
     kind: string;
-    releasable: boolean;
     released: boolean;
   }[];
   method_adjust: { released: string[]; masked: string[] };

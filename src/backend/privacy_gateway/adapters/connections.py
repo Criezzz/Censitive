@@ -5,7 +5,7 @@ from pathlib import Path
 
 from privacy_gateway.adapters.codex_provider import CodexProvider
 from privacy_gateway.adapters.openai_provider import OpenAIProvider
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError
 
 
 class ProviderConnections:
@@ -16,7 +16,6 @@ class ProviderConnections:
         self.code = ""
         self.lock = asyncio.Lock()
         self.login_task = None
-        self.login_owner = ""
         self.models: list[str] = []
 
     def catalog(self) -> list[dict[str, object]]:
@@ -90,18 +89,15 @@ class ProviderConnections:
             return self.codex
         return await asyncio.to_thread(CodexProvider, self.codex.executable, model=model)
 
-    async def start_login(self, owner: str) -> None:
+    async def start_login(self) -> None:
         await self.check()
         async with self.lock:
             if self.login_task is not None and not self.login_task.done():
-                if owner != self.login_owner:
-                    raise PrivacyError("LOGIN_BUSY")
                 return
             if self.status == "ready":
                 return
             if self.status != "needs_login" or self.codex is None:
                 raise PrivacyError(self.code or "CONNECTION_FAILED")
-            self.login_owner = owner
             self.status, self.code = "signing_in", ""
             self.login_task = asyncio.create_task(self._login(self.codex))
 
@@ -146,12 +142,10 @@ class ProviderConnections:
         except Exception:
             self.status, self.code = "needs_login", "CODEX_LOGIN_FAILED"
 
-    async def cancel_login(self, owner: str) -> None:
+    async def cancel_login(self) -> None:
         async with self.lock:
             if self.login_task is None or self.login_task.done():
                 return
-            if owner != self.login_owner:
-                raise PrivacyError("LOGIN_BUSY")
             self.login_task.cancel()
             try:
                 await self.login_task
@@ -160,4 +154,4 @@ class ProviderConnections:
 
     async def close(self) -> None:
         if self.login_task is not None and not self.login_task.done():
-            await self.cancel_login(self.login_owner)
+            await self.cancel_login()

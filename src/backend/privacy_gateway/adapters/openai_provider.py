@@ -4,7 +4,7 @@ import re
 
 import httpx
 
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError
 
 DEFAULT_MODEL = "gpt-4o-mini-2024-07-18"
 NOT_CHAT = re.compile(

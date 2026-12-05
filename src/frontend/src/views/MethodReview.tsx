@@ -177,12 +177,11 @@ export function MethodReview({
             released: current.released.filter((v) => v !== row.original),
           }),
       };
-    if (row.releasable)
-      return {
-        text: "Gửi nguyên văn",
-        run: () => onAdjust({ released: [...current.released, row.original] }),
-      };
-    return null;
+    if (row.kind === "rewritten") return null;
+    return {
+      text: "Gửi nguyên văn",
+      run: () => onAdjust({ released: [...current.released, row.original] }),
+    };
   }
   function rowView(row: Row, i: number) {
     const act = action(row);
@@ -202,7 +201,7 @@ export function MethodReview({
               ? "gửi nguyên văn"
               : row.sent}
         </code>
-        {act ? (
+        {act && (
           <button
             type="button"
             disabled={locked}
@@ -213,8 +212,6 @@ export function MethodReview({
           >
             {act.text}
           </button>
-        ) : row.kind === "rewritten" ? null : (
-          <small>Luôn che</small>
         )}
       </div>
     );
@@ -223,7 +220,8 @@ export function MethodReview({
   return (
     <>
       <p className="review-hint">
-        Bôi chọn đoạn trong bản gửi rồi bấm “Che cụm này”.
+        Bôi chọn đoạn trong bản gửi rồi bấm “Che cụm này”. Nếu bị che nhầm,
+        bấm vào cụm đã che rồi chọn “Gửi nguyên văn”.
       </p>
       <pre
         ref={previewRef}

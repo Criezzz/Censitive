@@ -1,8 +1,7 @@
 import re
 from typing import Any
 
-from privacy_gateway.domain.presend import literal_pattern
-from privacy_gateway.domain.serialization import strict_json
+from privacy_gateway.domain.errors import strict_json
 
 GENERIC_CAPITAL_WORDS = frozenset(
     "europe european asia asian africa african america american "
@@ -52,6 +51,17 @@ LEAK_SCHEMA: dict[str, Any] = {
         }
     },
 }
+
+
+def literal_pattern(value: str) -> str:
+    value = value.strip()
+    if not value:
+        return r"(?!)"
+    return (
+        (r"(?<!\w)" if re.match(r"\w", value[0]) else "")
+        + r"\s*".join(map(re.escape, value.split()))
+        + (r"(?!\w)" if re.match(r"\w", value[-1]) else "")
+    )
 
 
 def leak_contract() -> tuple[str, dict[str, Any]]:

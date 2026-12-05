@@ -1,4 +1,4 @@
-import type { WorkflowStatus } from "../data/workspace";
+import type { WorkflowStatus } from "../controllers/workspace";
 
 export function WorkflowPanel({ status }: { status: WorkflowStatus }) {
   return (

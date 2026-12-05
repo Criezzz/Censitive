@@ -1,5 +1,4 @@
 export const errors: Record<string, string> = {
-  AUTH_REQUIRED: "Phiên kết nối đã hết hiệu lực. Hãy tải lại trang.",
   CANCELLED: "Đã hủy lượt này.",
   CODEX_CHATGPT_LOGIN_REQUIRED:
     "Hãy đăng nhập Codex bằng ChatGPT rồi chuẩn bị lại lượt này.",
@@ -28,14 +27,10 @@ export const errors: Record<string, string> = {
     "OpenAI từ chối xử lý yêu cầu này. Chưa có kết quả được lưu; ứng dụng không tự gửi lại hoặc đổi bên nhận.",
   OPENAI_REQUEST_REJECTED:
     "OpenAI API không chấp nhận mô hình hoặc nội dung yêu cầu này. Kiểm tra cấu hình; ứng dụng không tự chuyển bên nhận.",
-  OUTBOUND_BLOCKED:
-    "Bước kiểm tra cuối phát hiện nội dung chưa được che. Yêu cầu đã bị chặn.",
   PROVIDER_FAILED:
     "Bên nhận không hoàn tất phản hồi. Bạn có thể chuẩn bị lại và thử lại.",
   PROVIDER_TIMEOUT:
     "Bên nhận hết thời gian chờ. Lượt này chưa được lưu; không tự gửi lại.",
-  RELEASE_FORBIDDEN:
-    "Cụm này luôn được che: thông tin truy cập hoặc cụm bạn tự thêm vào bảo vệ.",
   REQUEST_FAILED: "Chưa kết nối được ứng dụng trên máy.",
   SEMANTIC_INVALID_OUTPUT:
     "Kết quả phân tích trên máy chưa hợp lệ. Chưa có bản được phép gửi; hãy thử chuẩn bị lại.",

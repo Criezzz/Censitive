@@ -9,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError
 
 INSTRUCTIONS = (
     "You answer a text conversation supplied as a JSON object with model and messages. "
@@ -70,7 +70,7 @@ def native_codex(found: Path) -> str:
 
 class CodexProvider:
     provider_id = "codex-chatgpt"
-    model = "gpt-5.6-terra"
+    model = "gpt-6.1-sol"
     timeout = 120.0
 
     def __init__(

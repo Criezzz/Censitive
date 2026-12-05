@@ -1,5 +1,8 @@
 import json
-from privacy_gateway.domain.redaction import PrivacyError
+
+
+class PrivacyError(ValueError):
+    pass
 
 
 def strict_json(raw: str | bytes, *, code: str = "INVALID_INPUT") -> object:

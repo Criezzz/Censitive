@@ -5,7 +5,7 @@ import time
 
 import httpx
 
-from privacy_gateway.domain.redaction import PrivacyError
+from privacy_gateway.domain.errors import PrivacyError, strict_json
 from privacy_gateway.domain.semantic import (
     Proposals,
     Protection,
@@ -13,7 +13,6 @@ from privacy_gateway.domain.semantic import (
     ground_proposals,
     punctuation_span,
 )
-from privacy_gateway.domain.serialization import strict_json
 
 from privacy_gateway.settings import CHECK_OPTIONS, LOCAL_ENDPOINT, MODEL
 
