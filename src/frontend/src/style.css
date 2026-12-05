@@ -691,19 +691,65 @@ a {
 .assistant .message-text {
   padding: 4px 1px;
 }
-.working {
+.pending-tag {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 0 6px;
+  border-radius: 5px;
+  background: #e4f3f4;
+  color: #28575d;
+}
+.processing-message .message-text {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 9px;
-  font-size: 11px;
-  color: #86947c;
-  padding: 10px 5px;
+  padding: 10px 14px;
+  border: 1px solid #bfdedf;
+  border-radius: 0 11px 11px 11px;
+  background: #eaf5f5;
+  color: #25464b;
+  font-weight: 600;
+  line-height: 1.55;
+}
+.processing-time {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.review-below {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .review-beside {
+    display: none;
+  }
+  .review-below {
+    display: inline;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .pending-tag {
+    background: #28575d;
+    color: #e4f3f4;
+  }
+  .user:has(.pending-tag) .message-text {
+    background: #26332b;
+    border-color: #506557;
+    color: #e3ece5;
+  }
+  .processing-message .message-text {
+    background: #203c40;
+    border-color: #42666b;
+    color: #e1f0f0;
+  }
 }
 .spinner {
+  flex: none;
+  margin-top: 4px;
   height: 13px;
   width: 13px;
-  border: 2px solid #e1e8d8;
-  border-top-color: #819a6b;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
@@ -1181,7 +1227,7 @@ a {
 .connection-footer p {
   font-size: 11px;
   line-height: 1.7;
-  color: #73816e;
+  color: #586650;
   margin: 0;
   flex: 1;
 }

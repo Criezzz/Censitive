@@ -1,7 +1,24 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { PanelProps } from "./PanelProps";
 import { Shield } from "./Shield";
 import { providerName } from "../data/providers";
+
+function ElapsedTime() {
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    const started = performance.now();
+    const timer = window.setInterval(() => {
+      setSeconds(Math.floor((performance.now() - started) / 1000));
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  return (
+    <div className="processing-time" aria-hidden="true">
+      đã chờ {seconds} giây
+    </div>
+  );
+}
 
 export function ChatPanel({ model, actions, elements }: PanelProps) {
   const {
@@ -32,6 +49,19 @@ export function ChatPanel({ model, actions, elements }: PanelProps) {
   } = actions;
   const { bottom, input } = elements;
   const answered = messages.some((message) => message.role === "assistant");
+  const processingPhase =
+    !answered && (phase === "preparing" || phase === "ready" || phase === "sending")
+      ? phase
+      : null;
+  const pendingDraft =
+    processingPhase && draft.trim() &&
+    !messages.some((message) => message.role === "user" && message.content === draft)
+      ? draft
+      : "";
+  const visibleMessages: typeof messages = pendingDraft
+    ? [...messages, { role: "user", content: pendingDraft }]
+    : messages;
+  const timed = processingPhase === "preparing" || processingPhase === "sending";
   const conversation = useRef<HTMLElement>(null);
   const followLatest = useRef(true);
   useEffect(() => {
@@ -40,12 +70,12 @@ export function ChatPanel({ model, actions, elements }: PanelProps) {
   useEffect(() => {
     const container = bottom.current?.parentElement;
     if (!container) return;
-    if (messages.length === 0) {
+    if (messages.length === 0 && !processingPhase) {
       container.scrollTop = 0;
       followLatest.current = true;
     } else if (followLatest.current)
       container.scrollTop = container.scrollHeight;
-  }, [messages, bottom]);
+  }, [messages, bottom, processingPhase, pendingDraft, cancelPending]);
   useEffect(() => {
     if (phase === "sending" && window.matchMedia("(max-width: 1100px)").matches) {
       conversation.current?.focus({ preventScroll: true });
@@ -77,7 +107,7 @@ export function ChatPanel({ model, actions, elements }: PanelProps) {
             80;
         }}
       >
-        {messages.length === 0 ? (
+        {visibleMessages.length === 0 && !processingPhase ? (
           <div className="welcome" hidden={phase !== "idle"}>
             <div className="welcome-icon">
               <Shield />
@@ -86,7 +116,7 @@ export function ChatPanel({ model, actions, elements }: PanelProps) {
           </div>
         ) : (
           <div className="message-list">
-            {messages.map((message, index) => (
+            {visibleMessages.map((message, index) => (
               <article key={index} className={`message ${message.role}`}>
                 <div className="avatar">
                   {message.role === "user" ? "B" : <Shield small />}
@@ -94,6 +124,11 @@ export function ChatPanel({ model, actions, elements }: PanelProps) {
                 <div className="message-body">
                   <div className="message-label">
                     {message.role === "user" ? "Bạn" : "Censitive"}
+                    {index === messages.length && (
+                      <span className="pending-tag">
+                        {processingPhase === "ready" ? "Chờ duyệt" : "Đang xử lý"}
+                      </span>
+                    )}
                   </div>
                   <div className="message-text">{message.content}</div>
                   {message.role === "assistant" &&
@@ -106,14 +141,39 @@ export function ChatPanel({ model, actions, elements }: PanelProps) {
                 </div>
               </article>
             ))}
-          </div>
-        )}
-        {phase === "sending" && (
-          <div className="working" role="status">
-            <span className="spinner" />{" "}
-            {cancelPending
-              ? "Đang hủy lượt…"
-              : `${providerName(provider)} đang trả lời; Qwen sẽ hoàn tất đáp án trên máy…`}
+            {processingPhase && (
+              <article className="message assistant processing-message">
+                <div className="avatar" aria-hidden="true">
+                  <Shield small />
+                </div>
+                <div className="message-body">
+                  <div className="message-label">Censitive</div>
+                  <div className="message-text">
+                    {timed && <span className="spinner" aria-hidden="true" />}
+                    <div>
+                      <div role="status">
+                        {processingPhase === "preparing" ? (
+                          cancelPending
+                            ? "Đang hủy phân tích trên máy. Chưa gửi nội dung tới bên nhận."
+                            : "Đang phân tích trên máy của bạn. Chưa gửi nội dung tới bên nhận."
+                        ) : processingPhase === "ready" ? (
+                          <>
+                            Bản gửi đang chờ bạn kiểm tra và duyệt trong bảng riêng tư{" "}
+                            <span className="review-beside">bên phải</span>
+                            <span className="review-below">bên dưới</span>.
+                          </>
+                        ) : cancelPending ? (
+                          "Đang hủy lượt…"
+                        ) : (
+                          `${providerName(provider)} đang trả lời; Qwen sẽ hoàn tất đáp án trên máy…`
+                        )}
+                      </div>
+                      {timed && <ElapsedTime key={`${session}:${processingPhase}`} />}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            )}
           </div>
         )}
         <div ref={bottom} />

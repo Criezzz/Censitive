@@ -38,6 +38,14 @@ export function MethodReview({
     return () => window.clearTimeout(closing.current);
   }, [preview.id, locked]);
 
+  useEffect(() => {
+    const change = () => {
+      if (window.getSelection()?.isCollapsed === false) pick();
+    };
+    document.addEventListener("selectionchange", change);
+    return () => document.removeEventListener("selectionchange", change);
+  });
+
   useLayoutEffect(() => {
     const element = cardRef.current;
     if (!card || !element) return;
@@ -273,8 +281,8 @@ export function MethodReview({
             <>
               <strong>Chỗ trống do Qwen đặt</strong>
               <p>
-                Qwen đã bỏ thông tin thật khi viết lại và thay bằng chỗ trống
-                này. Thông tin thật không được gửi đi.
+                Qwen đã đặt chỗ trống này trong bản viết lại. Hãy đọc cả bản
+                gửi để xem tên hoặc chi tiết cần che có còn ở chỗ khác không.
               </p>
             </>
           ) : (
@@ -312,12 +320,12 @@ export function MethodReview({
           <div className="unmapped-note">
             <strong>Chỗ trống do Qwen đặt</strong>
             <p>
-              {unexplained.join(", ")}: thông tin thật không được gửi đi, không
-              cần làm gì.
+              Bản viết lại có {unexplained.join(", ")}. Bạn vẫn có thể bôi chọn
+              và che những chi tiết còn xuất hiện ở chỗ khác.
             </p>
           </div>
         ) : rows.length === 0 ? (
-          <p>Không tìm thấy tên riêng nào trong câu hỏi.</p>
+          <p>Chưa có cụm nào trong danh sách. Bạn có thể bôi chọn chi tiết cần che ngay trong bản gửi.</p>
         ) : null}
       </section>
     </>

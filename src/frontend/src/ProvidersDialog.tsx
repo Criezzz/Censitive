@@ -44,7 +44,7 @@ export function ProvidersDialog(props: ProviderDialogProps) {
         </button>
       </div>
       <div className="connection-layout">
-        <div className="provider-options" aria-label="Nhà cung cấp">
+        <div className="provider-options" role="group" aria-label="Nhà cung cấp">
           {providers.map((p) => (
             <button
               key={p.id}
